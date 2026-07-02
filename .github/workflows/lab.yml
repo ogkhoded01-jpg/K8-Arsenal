@@ -1,0 +1,47 @@
+name: lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      owner:
+        description: "Installation owner (defaults to repository owner)"
+        required: false
+        type: string
+      repositories:
+        description: "Comma-separated repositories to scope the token to"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  create-token:
+    name: Create and verify GitHub App token
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Create GitHub App token
+        id: app-token
+        uses: ./
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ inputs.owner || github.repository_owner }}
+          repositories: ${{ inputs.repositories }}
+
+      - name: Verify token against GitHub API
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          echo "App slug: ${{ steps.app-token.outputs.app-slug }}"
+          echo "Installation ID: ${{ steps.app-token.outputs.installation-id }}"
+          gh api /installation/repositories --jq '.repositories[].full_name'
