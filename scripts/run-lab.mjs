@@ -40,6 +40,10 @@ function loadLabEnv() {
 
 loadLabEnv();
 
+if (!process.env.APP_PRIVATE_KEY && process.env.APP_PRIVATE_KEY_PATH) {
+  process.env.APP_PRIVATE_KEY = readFileSync(process.env.APP_PRIVATE_KEY_PATH, "utf8");
+}
+
 const required = ["APP_CLIENT_ID", "APP_PRIVATE_KEY"];
 const missing = required.filter((name) => !process.env[name]);
 if (missing.length) {

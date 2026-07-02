@@ -35,10 +35,11 @@ if (-not (Test-Path "lab.env")) {
 }
 
 $labEnv = Get-Content "lab.env" -Raw
-if ($labEnv -match "your-client-id-here" -or $labEnv -match "your-user/your-repo") {
+if ($labEnv -match "your-client-id-here" -or $labEnv -match "your-user/your-repo" -or $labEnv -match "path\\to\\your-app") {
     Write-Host "      lab.env still has placeholder values." -ForegroundColor Yellow
-    Write-Host "      Edit lab.env with your real Client ID, private key, and repository."
-    Write-Host "  notepad lab.env"
+    Write-Host "      Run the interactive configurator:"
+    Write-Host "        npm run configure-lab"
+    Write-Host "      Or edit manually: notepad lab.env"
     exit 0
 }
 Write-Host "      lab.env looks configured." -ForegroundColor Green
