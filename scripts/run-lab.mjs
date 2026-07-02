@@ -19,6 +19,8 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { parseOutputFile } from "./lib/parse-github-output.mjs";
+
 function loadLabEnv() {
   const envPath = join(process.cwd(), "lab.env");
   if (!existsSync(envPath)) return;
@@ -69,8 +71,8 @@ process.env.GITHUB_STATE ??= join(labDir, "state");
 writeFileSync(process.env.GITHUB_OUTPUT, "");
 writeFileSync(process.env.GITHUB_STATE, "");
 
-process.env.INPUT_CLIENT_ID ??= process.env.APP_CLIENT_ID;
-process.env.INPUT_PRIVATE_KEY ??= process.env.APP_PRIVATE_KEY.replace(/\\n/g, "\n");
+process.env["INPUT_CLIENT-ID"] ??= process.env.APP_CLIENT_ID;
+process.env["INPUT_PRIVATE-KEY"] ??= process.env.APP_PRIVATE_KEY.replace(/\\n/g, "\n");
 process.env.GITHUB_REPOSITORY ??= "actions/create-github-app-token";
 process.env.GITHUB_REPOSITORY_OWNER ??=
   process.env.GITHUB_REPOSITORY.split("/")[0] ?? "actions";
@@ -84,16 +86,6 @@ console.log("Creating installation access token...\n");
 
 const { default: runMain } = await import("../main.js");
 await runMain;
-
-function parseOutputFile(path) {
-  const values = {};
-  for (const line of readFileSync(path, "utf8").split("\n")) {
-    const index = line.indexOf("=");
-    if (index === -1) continue;
-    values[line.slice(0, index)] = line.slice(index + 1);
-  }
-  return values;
-}
 
 const outputs = parseOutputFile(process.env.GITHUB_OUTPUT);
 if (outputs["installation-id"]) {

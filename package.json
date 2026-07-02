@@ -10,6 +10,7 @@
   "packageManager": "npm@10.9.4",
   "scripts": {
     "build": "esbuild main.js post.js --bundle --outdir=dist --out-extension:.js=.cjs --platform=node --packages=bundle",
+    "demo-lab": "node scripts/demo-lab.mjs",
     "lab": "node scripts/run-lab.mjs",
     "setup-lab": "powershell -ExecutionPolicy Bypass -File scripts/setup-lab.ps1",
     "continue-lab": "powershell -ExecutionPolicy Bypass -File scripts/continue-lab.ps1",
