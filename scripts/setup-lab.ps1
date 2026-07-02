@@ -44,11 +44,17 @@ Write-Host "6. Note the Client ID on the app settings page"
 Write-Host "7. Generate a private key (.pem) and save it locally"
 Write-Host "8. Install the app on your target repository"
 Write-Host ""
+if (-not (Test-Path "lab.env")) {
+    Copy-Item "lab.env.example" "lab.env"
+    Write-Host "Created lab.env from template. Edit it with your credentials." -ForegroundColor Yellow
+} else {
+    Write-Host "lab.env already exists." -ForegroundColor Green
+}
+
+Write-Host ""
 Write-Host "=== Configure credentials ===" -ForegroundColor Cyan
-Write-Host '$env:APP_CLIENT_ID = "Iv1.your-client-id-here"'
-Write-Host '$env:APP_PRIVATE_KEY = Get-Content -Raw .\your-app.private-key.pem'
-Write-Host '$env:GITHUB_REPOSITORY = "your-user/your-repo"'
-Write-Host '$env:GITHUB_REPOSITORY_OWNER = "your-user"'
+Write-Host "Edit lab.env and set APP_CLIENT_ID, APP_PRIVATE_KEY, GITHUB_REPOSITORY"
+Write-Host "  notepad lab.env"
 Write-Host ""
 Write-Host "=== Run the lab ===" -ForegroundColor Cyan
 Write-Host "npm run lab"

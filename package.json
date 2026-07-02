@@ -12,6 +12,7 @@
     "build": "esbuild main.js post.js --bundle --outdir=dist --out-extension:.js=.cjs --platform=node --packages=bundle",
     "lab": "node scripts/run-lab.mjs",
     "setup-lab": "powershell -ExecutionPolicy Bypass -File scripts/setup-lab.ps1",
+    "continue-lab": "powershell -ExecutionPolicy Bypass -File scripts/continue-lab.ps1",
     "test": "c8 --100 node --test tests/index.js",
     "coverage": "c8 report --reporter html",
     "postcoverage": "open-cli coverage/index.html"

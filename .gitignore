@@ -1,4 +1,5 @@
 .env
+lab.env
 coverage
 node_modules/
 terminals/

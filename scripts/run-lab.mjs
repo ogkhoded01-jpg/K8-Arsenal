@@ -15,21 +15,47 @@
  *   INPUT_REPOSITORIES       - comma/newline-separated repo list
  */
 
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
+function loadLabEnv() {
+  const envPath = join(process.cwd(), "lab.env");
+  if (!existsSync(envPath)) return;
+
+  for (const line of readFileSync(envPath, "utf8").split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+
+    const index = trimmed.indexOf("=");
+    if (index === -1) continue;
+
+    const key = trimmed.slice(0, index).trim();
+    const value = trimmed.slice(index + 1).trim();
+    if (!process.env[key]) {
+      process.env[key] = value;
+    }
+  }
+}
+
+loadLabEnv();
 
 const required = ["APP_CLIENT_ID", "APP_PRIVATE_KEY"];
 const missing = required.filter((name) => !process.env[name]);
 if (missing.length) {
   console.error(`Missing required environment variables: ${missing.join(", ")}`);
   console.error("");
-  console.error("Example (PowerShell):");
+  console.error("Option A - create lab.env from the template:");
+  console.error("  copy lab.env.example lab.env");
+  console.error("  notepad lab.env");
+  console.error("  npm run lab");
+  console.error("");
+  console.error("Option B - set environment variables (PowerShell):");
   console.error('  $env:APP_CLIENT_ID = "Iv1.xxxxx"');
   console.error('  $env:APP_PRIVATE_KEY = Get-Content -Raw .\\app-private-key.pem');
   console.error('  $env:GITHUB_REPOSITORY = "your-org/your-repo"');
   console.error('  $env:GITHUB_REPOSITORY_OWNER = "your-org"');
-  console.error("  node scripts/run-lab.mjs");
+  console.error("  npm run lab");
   process.exit(1);
 }
 
