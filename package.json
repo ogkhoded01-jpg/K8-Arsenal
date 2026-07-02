@@ -15,6 +15,7 @@
     "setup-lab": "powershell -ExecutionPolicy Bypass -File scripts/setup-lab.ps1",
     "continue-lab": "powershell -ExecutionPolicy Bypass -File scripts/continue-lab.ps1",
     "configure-lab": "powershell -ExecutionPolicy Bypass -File scripts/configure-lab.ps1",
+    "lab-status": "powershell -ExecutionPolicy Bypass -File scripts/lab-status.ps1",
     "test": "c8 --100 node --test tests/index.js",
     "coverage": "c8 report --reporter html",
     "postcoverage": "open-cli coverage/index.html"

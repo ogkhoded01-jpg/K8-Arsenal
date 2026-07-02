@@ -35,13 +35,24 @@ if (-not (Test-Path "lab.env")) {
 }
 
 $labEnv = Get-Content "lab.env" -Raw
-if ($labEnv -match "your-client-id-here" -or $labEnv -match "your-user/your-repo" -or $labEnv -match "path\\to\\your-app") {
+$credentialsReady = -not (
+    $labEnv -match "your-client-id-here" -or
+    $labEnv -match "your-user/your-repo" -or
+    $labEnv -match "path\\to\\your-app"
+)
+
+if (-not $credentialsReady) {
     Write-Host "      lab.env still has placeholder values." -ForegroundColor Yellow
-    Write-Host "      Run the interactive configurator:"
+    Write-Host "[3/4] Running demo lab (mocked API, no credentials needed)..." -ForegroundColor Yellow
+    npm run demo-lab
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    Write-Host ""
+    Write-Host "      Demo complete. To run against real GitHub:" -ForegroundColor Cyan
     Write-Host "        npm run configure-lab"
-    Write-Host "      Or edit manually: notepad lab.env"
+    Write-Host "        npm run continue-lab"
     exit 0
 }
+
 Write-Host "      lab.env looks configured." -ForegroundColor Green
 
 # Step 3: Run the local lab
